@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore AI – Hospital & Clinic Management</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loginOverlay" class="login-overlay">
+  <form id="loginForm" class="login-card">
+    <div class="logo-icon big">✚</div>
+    <h1>MediCore <span>AI</span></h1>
+    <p>Hospital & Clinic Management System</p>
+    <label>Username</label>
+    <input id="loginUser" placeholder="Enter username" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password">
+    <div id="loginError" class="login-error" hidden>Wrong username or password. Try again.</div>
+    <button class="primary big" type="submit" style="width:100%">Login ➜</button>
+    <p class="login-hint">Demo login — Username: <strong>admin</strong> · Password: <strong>medicore123</strong></p>
+  </form>
+</div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">✚</div>
+      <div><div class="logo-name">MediCore <span>AI</span></div>
+      <div class="logo-tag">MediCore AI ERP</div></div></div>
+    <nav id="sideNav">
+      <div class="nav-group">MAIN MENU</div>
+      <button class="nav-item active" data-view="dashboard">▦ Dashboard</button>
+      <button class="nav-item" data-view="patients">🧑‍🤝‍🧑 Patients</button>
+      <button class="nav-item" data-view="appointments">📅 Appointments</button>
+      <button class="nav-item" data-view="doctors">🩺 Doctors</button>
+      <div class="nav-group">CLINICAL</div>
+      <button class="nav-item" data-view="records">📋 Medical Records</button>
+      <button class="nav-item" data-view="lab">🧪 Lab Reports <span class="nav-badge" id="labBadge" hidden>0</span></button>
+      <button class="nav-item" data-view="pharmacy">💊 Pharmacy <span class="nav-badge warn" id="pharmacyBadge" hidden>0</span></button>
+      <button class="nav-item" data-view="beds">🛏 Beds & Wards</button>
+      <div class="nav-group">FINANCE & AI</div>
+      <button class="nav-item" data-view="billing">🧾 Billing & Invoices</button>
+      <button class="nav-item" data-view="analytics">📊 Analytics</button>
+      <button class="nav-item ai" data-view="ai">🤖 AI Diagnosis Support</button>
+    </nav>
+    <div class="side-user"><div class="avatar">HJ</div>
+      <div><strong>Hrishikesh</strong><div class="meta">Administrator</div></div>
+      <button class="small-btn" id="logoutBtn" title="Logout">Logout</button></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="search-box">🔍 <input id="globalSearch" placeholder="Search patients, appointments, reports..."></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="darkToggle" title="Dark / Light mode">🌙</button>
+        <div class="bell-wrap">
+          <button class="icon-btn" id="bellBtn" title="Notifications">🔔<span class="dot" id="bellDot"></span></button>
+          <div id="bellDropdown" class="bell-dropdown" hidden>
+            <h3>🔔 Notifications</h3>
+            <div id="bellList"></div>
+          </div>
+        </div>
+        <button class="ghost" data-goto="ai">🤖 AI Symptom Check</button>
+        <button class="primary" data-goto="patients">+ New Patient</button>
+      </div>
+    </header>
+    <div id="message" class="message" hidden></div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="hero">
+        <div>
+          <h1><span id="greeting">Good morning</span>,<br><span class="blue">Hrishikesh!</span> 👋</h1>
+          <p>Here's what's happening in your hospital today.<br>Stay aware, stay ahead.</p>
+          <div class="hero-meta">🕐 <span id="heroDate"></span> &nbsp;·&nbsp; 📍 MediCore Multi-Speciality Hospital, Pune</div>
+        </div>
+        <div class="hero-ai">
+          <div class="hero-ai-head">🤖 AI Clinical Assistant <span class="beta">BETA</span></div>
+          <p>Your AI assistant for smarter clinical decisions and summaries.</p>
+          <div class="hero-ai-box"><strong>AI Symptom Assessment</strong>
+            <p>Check symptoms, urgency and health risk score with AI.</p>
+            <button class="primary" data-goto="ai">Start AI Check</button></div>
+        </div>
+      </div>
+
+      <div class="stats" id="dashStats"></div>
+
+      <div class="dash-grid">
+        <div class="dash-main">
+          <div class="grid2">
+            <div class="card"><div class="card-head"><h2>Today's Appointments</h2>
+              <button class="link-btn" onclick="showView('appointments')">View all</button></div>
+              <div id="todayAppts"></div></div>
+            <div class="card"><h2>Patient Queue Status</h2>
+              <div class="queue-wrap"><div class="donut" id="queueDonut"><span id="queueTotal">0</span></div>
+              <div id="queueLegend"></div></div></div>
+          </div>
+          <div class="card"><h2>Appointments — Last 7 Days</h2><div id="weekChart" class="bars"></div></div>
+          <div class="grid2">
+            <div class="card"><div class="card-head"><h2>💊 Pharmacy Alerts</h2>
+              <span class="badge Pending" id="pharmacyAlertCount"></span></div>
+              <div id="pharmacyAlerts"></div>
+              <button class="link-btn" onclick="showView('pharmacy')">View all inventory →</button></div>
+            <div class="card"><h2>Department Status (Beds)</h2><div id="deptStatus"></div></div>
+          </div>
+        </div>
+        <div class="dash-side">
+          <div class="card"><h2 id="calendarTitle">Calendar</h2><div id="miniCalendar"></div>
+            <h3 class="side-h" id="scheduleTitle">Today's Schedule</h3><div id="todaySchedule"></div>
+            <p class="hint">👆 Click any date in the calendar to see that day's appointments.</p></div>
+          <div class="card"><h2>🔔 Notifications</h2><div id="notifications"></div></div>
+          <div class="card ai-mini"><h2>🤖 AI Assistant <span class="online">● Online</span></h2>
+            <div class="chat-bubble">Hello Hrishikesh! 👋<br>How can I help you today?</div>
+            <div class="quick">
+              <button data-goto="ai">Check Symptoms</button>
+              <button data-goto="analytics">Hospital Analytics</button>
+              <button data-goto="appointments">Book Appointment</button>
+            </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section id="view-patients" class="view">
+      <h1 class="page-title">Patients</h1><p class="page-sub">Register and manage patient records</p>
+      <div class="card"><h2>Register New Patient</h2>
+        <form id="patientForm" class="form-grid">
+          <input id="patName" placeholder="Full name *" required>
+          <input id="patAge" type="number" min="0" max="120" placeholder="Age">
+          <select id="patGender"><option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+          <input id="patPhone" placeholder="Phone number">
+          <select id="patBlood"><option value="">Blood group</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+          <input id="patAddress" placeholder="Address / City">
+          <button class="primary" type="submit">Register Patient</button>
+        </form></div>
+      <div class="card"><div class="card-head"><h2>Patient Records</h2>
+        <input id="patientSearch" class="search" placeholder="🔍 Search name or phone..."></div>
+        <div id="patientList"></div></div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section id="view-doctors" class="view">
+      <h1 class="page-title">Doctors</h1><p class="page-sub">Doctor directory and specializations</p>
+      <div class="card"><h2>Add Doctor</h2>
+        <form id="doctorForm" class="form-grid">
+          <input id="docName" placeholder="Doctor name (Dr. ...) *" required>
+          <input id="docSpec" placeholder="Specialization *" required>
+          <input id="docPhone" placeholder="Phone number">
+          <input id="docFee" type="number" min="0" placeholder="Consultation fee ₹">
+          <input id="docAvailable" placeholder="Availability (Mon-Sat, 10 AM - 6 PM)">
+          <button class="primary" type="submit">Add Doctor</button>
+        </form></div>
+      <div class="doctor-grid" id="doctorGrid"></div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section id="view-appointments" class="view">
+      <h1 class="page-title">Appointments</h1><p class="page-sub">Book and manage patient appointments</p>
+      <div class="card"><h2>Book Appointment</h2>
+        <form id="apptForm" class="form-grid">
+          <select id="apptPatient" required></select>
+          <select id="apptDoctor" required></select>
+          <input id="apptDate" type="date" required>
+          <input id="apptTime" type="time">
+          <input id="apptReason" placeholder="Reason for visit">
+          <button class="primary" type="submit">Book Appointment</button>
+        </form>
+        <p class="hint">Double-booking the same doctor at the same time is blocked automatically.</p></div>
+      <div class="card"><h2>📅 This Week</h2><div id="weekCalendar" class="week-cal"></div></div>
+      <div class="card"><div class="card-head"><h2>All Appointments</h2>
+        <select id="apptFilter"><option value="All">All statuses</option>
+          <option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></div>
+        <div id="apptList"></div></div>
+    </section>
+
+    <!-- RECORDS -->
+    <section id="view-records" class="view">
+      <h1 class="page-title">Medical Records</h1><p class="page-sub">Diagnosis, prescriptions and clinical notes</p>
+      <div class="card"><h2>Add Medical Record</h2>
+        <form id="recordForm" class="form-grid">
+          <select id="recPatient" required></select>
+          <select id="recDoctor"></select>
+          <input id="recDiagnosis" placeholder="Diagnosis *" required>
+          <input id="recPrescription" placeholder="Prescription">
+          <input id="recNotes" placeholder="Notes / advice">
+          <button class="primary" type="submit">Save Record</button>
+        </form></div>
+      <div class="card"><div class="card-head"><h2>Records</h2>
+        <input id="recordSearch" class="search" placeholder="🔍 Search patient or diagnosis..."></div>
+        <div id="recordList"></div></div>
+    </section>
+
+    <!-- LAB -->
+    <section id="view-lab" class="view">
+      <h1 class="page-title">Lab Reports</h1><p class="page-sub">Test requests and report status</p>
+      <div class="card"><h2>Add Lab Test</h2>
+        <form id="labForm" class="form-grid">
+          <select id="labPatient" required></select>
+          <input id="labTest" placeholder="Test name (ECG, HbA1c, CBC...) *" required>
+          <input id="labResult" placeholder="Result (if ready)">
+          <select id="labStatus"><option>Pending</option><option>Ready</option></select>
+          <button class="primary" type="submit">Add Lab Test</button>
+        </form></div>
+      <div class="card"><h2>Reports</h2><div id="labList"></div></div>
+    </section>
+
+    <!-- PHARMACY -->
+    <section id="view-pharmacy" class="view">
+      <h1 class="page-title">Pharmacy</h1><p class="page-sub">Medicine stock and low-stock alerts</p>
+      <div class="card"><h2>Add Medicine</h2>
+        <form id="medicineForm" class="form-grid">
+          <input id="medName" placeholder="Medicine name *" required>
+          <input id="medStock" type="number" min="0" placeholder="Stock quantity">
+          <input id="medReorder" type="number" min="0" placeholder="Reorder level">
+          <button class="primary" type="submit">Add Medicine</button>
+        </form></div>
+      <div class="card"><h2>Inventory</h2><div id="medicineList"></div></div>
+    </section>
+
+    <!-- BEDS -->
+    <section id="view-beds" class="view">
+      <h1 class="page-title">Beds & Wards</h1><p class="page-sub">Ward-wise bed occupancy</p>
+      <div class="stats" id="bedStats"></div>
+      <div class="card"><h2>Department Status</h2><div id="bedList"></div></div>
+    </section>
+
+    <!-- BILLING -->
+    <section id="view-billing" class="view">
+      <h1 class="page-title">Billing & Invoices</h1><p class="page-sub">Invoices, payments and revenue</p>
+      <div class="stats" id="billingStats"></div>
+      <div class="card"><h2>Create Invoice</h2>
+        <form id="invoiceForm" class="form-grid">
+          <select id="invPatient" required></select>
+          <input id="invDesc" placeholder="Description (consultation, tests, package)">
+          <input id="invAmount" type="number" min="1" step="any" placeholder="Amount ₹" required>
+          <select id="invStatus"><option>Pending</option><option>Paid</option></select>
+          <button class="primary" type="submit">Create Invoice</button>
+        </form></div>
+      <div class="card"><h2>Recent Invoices</h2><div id="invoiceList"></div></div>
+    </section>
+
+    <!-- AI ASSISTANT -->
+    <section id="view-ai" class="view">
+      <h1 class="page-title">AI-Powered Symptom Assessment</h1>
+      <p class="page-sub">Get personalised health guidance through our intelligent symptom checker.</p>
+      <div class="card ai-card">
+        <div class="ai-head">🩺 AI Symptom Assessment</div>
+        <div class="chat-bubble">Hello! I'm your AI health assistant. I'll help you understand
+          your symptoms and guide you to the right care. What's been bothering you today?</div>
+        <form id="aiForm">
+          <label>Describe your symptoms</label>
+          <textarea id="aiSymptoms" rows="3" placeholder="e.g. fever, cough and sore throat since 2 days"></textarea>
+          <div class="form-grid">
+            <div><label>Age</label><input id="aiAge" type="number" min="0"></div>
+            <div><label>Temperature (°F)</label><input id="aiTemp" type="number" step="0.1" placeholder="98.6"></div>
+            <div><label>Oxygen SpO2 (%)</label><input id="aiSpo2" type="number" placeholder="98"></div>
+            <div><label>Systolic BP</label><input id="aiBp" type="number" placeholder="120"></div>
+            <div><label>Blood Sugar (mg/dL)</label><input id="aiSugar" type="number" placeholder="110"></div>
+            <div><label>Weight (kg)</label><input id="aiWeight" type="number" step="any"></div>
+            <div><label>Height (cm)</label><input id="aiHeight" type="number" step="any"></div>
+          </div>
+          <div class="quick">
+            <button type="button" data-symptom="fever, cough and sore throat">🤒 Fever + Cough</button>
+            <button type="button" data-symptom="chest pain and shortness of breath">🚨 Chest Pain</button>
+            <button type="button" data-symptom="stomach pain, acidity and vomiting">🤢 Stomach Pain</button>
+            <button type="button" data-symptom="headache, migraine and dizziness">🤕 Headache</button>
+          </div>
+          <button class="primary big" type="submit">Analyze with AI ➤</button>
+        </form>
+        <div id="aiResult"></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="view-analytics" class="view">
+      <h1 class="page-title">Analytics Dashboard</h1>
+      <p class="page-sub">Real-time insights & performance metrics</p>
+      <div class="stats" id="analyticsStats"></div>
+      <div class="grid2">
+        <div class="card"><h2>Doctor Revenue (Completed Visits)</h2><div id="doctorRevenue"></div></div>
+        <div class="card"><h2>Department-Wise Revenue</h2><div id="deptRevenue"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Appointments by Specialization</h2><div id="specChart"></div></div>
+        <div class="card"><h2>Appointments by Status</h2><div id="statusChart"></div></div>
+      </div>
+      <div class="card"><h2>Weekly Trends — Revenue (Paid Invoices)</h2>
+        <div id="revenueChart" class="bars"></div></div>
+    </section>
+  </main>
+</div>
+<div id="printModal" class="print-modal" hidden>
+  <div class="print-box">
+    <div id="billPrintArea"></div>
+    <div class="print-actions">
+      <button class="primary" onclick="window.print()">🖨 Print Bill</button>
+      <button class="ghost" onclick="document.getElementById('printModal').hidden=true">Close</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
